@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Quiz Voz Contínuo – 10 Artigos em Periodontia & Saúde Bucal (100 questões)</title>
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      display: flex;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+    }
+    .app {
+      background: #020617;
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 900px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+      border: 1px solid #1f2937;
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 1.6rem;
+      color: #f97316;
+      text-align: center;
+    }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      color: #9ca3af;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #111827;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg,#22c55e,#16a34a);
+      transition: width 0.3s ease;
+    }
+    .question-box {
+      background: #020617;
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid #1f2937;
+      margin-bottom: 16px;
+    }
+    .question-text {
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .option-btn {
+      border-radius: 999px;
+      padding: 10px 16px;
+      border: 1px solid #1f2937;
+      background: #020617;
+      color: #e5e7eb;
+      text-align: left;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: all 0.15s ease;
+    }
+    .option-btn:hover {
+      background: #111827;
+    }
+    .option-btn.selected {
+      border-color: #38bdf8;
+      background: #0f172a;
+    }
+    .option-btn.correct {
+      border-color: #22c55e;
+      background: #052e16;
+    }
+    .option-btn.incorrect {
+      border-color: #ef4444;
+      background: #450a0a;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    button.action {
+      border-radius: 999px;
+      padding: 10px 16px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      background: #f97316;
+      color: #111827;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+    button.action.secondary {
+      background: #111827;
+      color: #e5e7eb;
+    }
+    button.action.voice {
+      background: #22c55e;
+      color: #022c22;
+    }
+    button.action.voice.listening {
+      background: #ef4444;
+      color: #fee2e2;
+    }
+    button.action:hover {
+      background: #fb923c;
+    }
+    button.action.secondary:hover {
+      background: #1f2937;
+    }
+    button.action.voice:hover {
+      background: #4ade80;
+    }
+    button.action:active {
+      transform: scale(0.98);
+    }
+    .feedback {
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+    .feedback.correct {
+      color: #4ade80;
+    }
+    .feedback.incorrect {
+      color: #f97316;
+    }
+    .comment {
+      font-size: 0.9rem;
+      color: #d1d5db;
+      margin-bottom: 4px;
+    }
+    .reference {
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+    .score-box {
+      margin-top: 16px;
+      padding-top: 10px;
+      border-top: 1px dashed #1f2937;
+      font-size: 0.9rem;
+      color: #9ca3af;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      border: 1px solid #1f2937;
+      background: #020617;
+      color: #e5e7eb;
+    }
+    .hint {
+      font-size: 0.75rem;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+    @media (max-width: 640px) {
+      .app { border-radius: 0; height: 100vh; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Quiz Voz Contínuo – 10 Artigos em Periodontia &amp; Saúde Bucal (100 questões)</h1>
+    <div class="meta">
+      <div id="question-counter">Questão 1 de 100</div>
+      <div id="score-counter">Acertos: 0</div>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <div class="question-box">
+      <div class="question-text" id="question-text"></div>
+      <div class="options" id="options-container"></div>
+
+      <div class="controls">
+        <button class="action secondary" id="btn-read">🔊 Ler questão</button>
+        <button class="action voice" id="btn-voice">🎙️ Ativar modo voz contínuo</button>
+        <button class="action" id="btn-confirm">Confirmar resposta</button>
+        <button class="action secondary" id="btn-next" disabled>Próxima questão</button>
+        <button class="action secondary" id="btn-restart">Reiniciar quiz</button>
+      </div>
+      <div class="hint">
+        Voz: diga por exemplo <strong>"alternativa A"</strong>, <strong>"alternativa B"</strong>, <strong>"alternativa C"</strong> ou <strong>"alternativa D"</strong>.
+      </div>
+
+      <div id="feedback" class="feedback"></div>
+      <div id="comment" class="comment"></div>
+      <div id="reference" class="reference"></div>
+    </div>
+
+    <div class="score-box">
+      <div><span class="badge" id="final-score-badge">Progresso: 0%</span></div>
+      <div id="status-text">Status: em andamento</div>
+    </div>
+  </div>
+
+  <script>
+    // ===============================
+    //  QUESTÕES (100 questões)
+    // ===============================
+    const questions = [
+      // === ARTIGO 1 – Adesivos universais × dentina ===
+      {
+        text: "1) No estudo de Hardan sobre adesivos universais à dentina, qual técnica aumentou a força de união?",
+        options: [
+          "Reduzir o tempo de aplicação para 5 segundos",
+          "Aplicação ativa (scrubbing) do adesivo",
+          "Uso de dessensibilizante antes do adesivo",
+          "Não evaporar o solvente com ar"
+        ],
+        correct: 1,
+        comment: "A aplicação ativa (scrubbing) melhora a infiltração dos monômeros e a remoção de solvente, aumentando a resistência de união.",
+        reference: "Hardan et al. – Bond Strength of Universal Adhesives to Dentin: Systematic Review and Meta-analysis."
+      },
+      {
+        text: "2) Segundo o mesmo artigo, qual estratégia prejudica a força de união dos adesivos universais?",
+        options: [
+          "Aplicação em múltiplas camadas",
+          "Tempo de aplicação reduzido",
+          "Tempo de fotoativação prolongado",
+          "Uso de camada hidrofóbica adicional"
+        ],
+        correct: 1,
+        comment: "Tempo de aplicação reduzido não permite infiltração adequada e resulta em interface adesiva mais frágil.",
+        reference: "Hardan et al. – Bond Strength of Universal Adhesives to Dentin."
+      },
+      {
+        text: "3) Qual das opções abaixo foi considerada benéfica para a longevidade da união adesiva à dentina?",
+        options: [
+          "Dessensibilizante antes do adesivo",
+          "Ethanol-wet bonding",
+          "Dispensa de jato de ar",
+          "Fotoativação com menor intensidade"
+        ],
+        correct: 1,
+        comment: "A técnica de ethanol-wet bonding melhora a infiltração e reduz o colapso de colágeno, favorecendo a estabilidade da interface.",
+        reference: "Hardan et al. – Bond Strength of Universal Adhesives to Dentin."
+      },
+      {
+        text: "4) A aplicação de uma camada hidrofóbica sobre o adesivo universal tem qual principal efeito?",
+        options: [
+          "Aumentar a sorção de água",
+          "Reduzir a nanoinfiltração e a degradação",
+          "Diminuir a espessura do filme de adesivo",
+          "Impedir a infiltração monomérica"
+        ],
+        correct: 1,
+        comment: "Uma camada hidrofóbica adicional reduz sorção de água e nanoinfiltração, protegendo a interface adesiva.",
+        reference: "Hardan et al. – Bond Strength of Universal Adhesives to Dentin."
+      },
+      {
+        text: "5) A inibição de MMPs com clorexidina ou outros agentes, quando associada aos universais, tem efeito:",
+        options: [
+          "Nocivo imediato à união",
+          "Benéfico na estabilidade em longo prazo",
+          "Irrelevante em qualquer tempo",
+          "Exclusivo para esmalte"
+        ],
+        correct: 1,
+        comment: "A inibição de MMPs reduz degradação da matriz colágena e tende a preservar a união ao longo do tempo.",
+        reference: "Hardan et al. – Bond Strength of Universal Adhesives to Dentin."
+      },
+      {
+        text: "6) O aumento do tempo de fotoativação dos universais promove:",
+        options: [
+          "Menor grau de conversão",
+          "Maior grau de conversão e melhor desempenho mecânico",
+          "Aumento de sorção de água",
+          "Impossibilidade de polimerização completa"
+        ],
+        correct: 1,
+        comment: "Fotoativação mais prolongada favorece o grau de conversão dos monômeros e melhora a resistência de união.",
+        reference: "Hardan et al. – Bond Strength of Universal Adhesives to Dentin."
+      },
+      {
+        text: "7) Em relação à estratégia de condicionamento, o estudo sugere que os universais:",
+        options: [
+          "Devem ser usados apenas em modo autocondicionante",
+          "Podem se beneficiar do modo etch-and-rinse em determinadas situações",
+          "Não podem ser aplicados sobre esmalte",
+          "São incompatíveis com condicionamento prévio"
+        ],
+        correct: 1,
+        comment: "Alguns universais têm melhor desempenho em esmalte quando usados com ácido fosfórico prévio (etch-and-rinse seletivo).",
+        reference: "Hardan et al. – Bond Strength of Universal Adhesives to Dentin."
+      },
+      {
+        text: "8) Uma das limitações citadas na revisão sobre universais à dentina é:",
+        options: [
+          "Ausência total de ensaios clínicos",
+          "Heterogeneidade de protocolos e desfechos entre estudos",
+          "Proibição de uso clínico dos adesivos",
+          "Impossibilidade de uso em dentina esclerosada"
+        ],
+        correct: 1,
+        comment: "A grande variação metodológica dificulta comparações diretas e metanálises robustas.",
+        reference: "Hardan et al. – Bond Strength of Universal Adhesives to Dentin."
+      },
+      {
+        text: "9) A influência do jato de ar na interface adesiva está relacionada a:",
+        options: [
+          "Aumentar a espessura residual de solvente se insuficiente",
+          "Não ter qualquer papel",
+          "Promover microfissuras obrigatoriamente",
+          "Remover completamente o monômero funcional"
+        ],
+        correct: 0,
+        comment: "Secagem insuficiente deixa solvente residual e diminui o grau de conversão e a resistência de união.",
+        reference: "Hardan et al. – Bond Strength of Universal Adhesives to Dentin."
+      },
+      {
+        text: "10) No contexto da revisão, uma recomendação prática para uso clínico de universais em dentina seria:",
+        options: [
+          "Aplicar rapidamente e sem fricção",
+          "Reduzir ao máximo o tempo de aplicação",
+          "Aplicar com fricção e respeitar tempo mínimo recomendado",
+          "Evitar o uso em dentina profunda"
+        ],
+        correct: 2,
+        comment: "Aplicação ativa e respeito ao tempo mínimo do fabricante são estratégias consistentes com os achados.",
+        reference: "Hardan et al. – Bond Strength of Universal Adhesives to Dentin."
+      },
+
+      // === ARTIGO 2 – Adesivos universais × zircônia ===
+      {
+        text: "11) No estudo sobre adesivos universais à zircônia, qual componente foi apontado como chave para a união química?",
+        options: [
+          "HEMA",
+          "Bis-GMA",
+          "10-MDP",
+          "Silano isolado"
+        ],
+        correct: 2,
+        comment: "O monômero 10-MDP é crucial para a ligação química à zircônia via interação com grupos óxido/metálicos.",
+        reference: "Lima et al. – Bonding Efficacy of Universal Resin Adhesives to Zirconia Substrates."
+      },
+      {
+        text: "12) Após jateamento com alumina, como se comportaram os adesivos universais em relação aos primers fosfatados para zircônia?",
+        options: [
+          "Desempenho inferior em todos os cenários",
+          "Desempenho semelhante ou superior",
+          "Somente superior em amostras não envelhecidas",
+          "Sem adesão mensurável"
+        ],
+        correct: 1,
+        comment: "Os universais mostraram desempenho semelhante ou superior aos primers fosfatados quando associados ao jateamento com alumina.",
+        reference: "Lima et al. – Bonding Efficacy of Universal Resin Adhesives to Zirconia."
+      },
+      {
+        text: "13) Qual tratamento de superfície foi mais frequentemente associado à boa união à zircônia?",
+        options: [
+          "Condicionamento com ácido fosfórico",
+          "Condicionamento com ácido fluorídrico",
+          "Jateamento com partículas de alumina",
+          "Nenhum tratamento de superfície"
+        ],
+        correct: 2,
+        comment: "O jateamento com alumina aumentou rugosidade e energia superficial, favorecendo microrretenção e contato químico.",
+        reference: "Lima et al. – Bonding Efficacy of Universal Resin Adhesives to Zirconia."
+      },
+      {
+        text: "14) De forma geral, após tratamento triboquímico com sílica, o uso de silano isolado foi:",
+        options: [
+          "Sempre superior aos adesivos universais",
+          "Inferior em todos os estudos",
+          "Sem diferença consistente em relação aos universais",
+          "Proibido pelos fabricantes"
+        ],
+        correct: 2,
+        comment: "Após tratamento triboquímico, silano e universais apresentaram resultados semelhantes, sem clara superioridade.",
+        reference: "Lima et al. – Bonding Efficacy of Universal Resin Adhesives to Zirconia."
+      },
+      {
+        text: "15) Um dos universais com melhor desempenho na união à zircônia continha:",
+        options: [
+          "Alto teor de HEMA",
+          "Alta carga de partículas",
+          "Maior concentração de 10-MDP",
+          "Somente monômeros hidrofílicos"
+        ],
+        correct: 2,
+        comment: "Adesivos com maior concentração de MDP tendem a ter melhor desempenho químico com a zircônia.",
+        reference: "Lima et al. – Bonding Efficacy of Universal Resin Adhesives to Zirconia."
+      },
+      {
+        text: "16) A termociclagem nas amostras de zircônia serviu para:",
+        options: [
+          "Simular envelhecimento clínico",
+          "Aumentar a rugosidade superficial",
+          "Remover o MDP da interface",
+          "Reduzir a energia superficial"
+        ],
+        correct: 0,
+        comment: "A termociclagem é utilizada como método de envelhecimento artificial para testar durabilidade da união.",
+        reference: "Lima et al. – Bonding Efficacy of Universal Resin Adhesives to Zirconia."
+      },
+      {
+        text: "17) Uma limitação destacada na revisão sobre universais em zircônia foi:",
+        options: [
+          "Ausência total de estudos in vitro",
+          "Grande heterogeneidade de protocolos de tratamento de superfície",
+          "Proibição ética de jateamento",
+          "Inexistência de uso clínico da zircônia"
+        ],
+        correct: 1,
+        comment: "A ampla variação de protocolos dificulta comparações e metanálises mais fortes.",
+        reference: "Lima et al. – Bonding Efficacy of Universal Resin Adhesives to Zirconia."
+      },
+      {
+        text: "18) Em termos clínicos, a revisão sugere que os adesivos universais podem:",
+        options: [
+          "Substituir com segurança todos os primers sem análise crítica",
+          "Ser considerados como alternativa viável, desde que associado algum condicionamento mecânico",
+          "Ser usados sem qualquer preparo superficial",
+          "Nunca serem usados em zircônia"
+        ],
+        correct: 1,
+        comment: "Os universais são alternativas interessantes, especialmente quando combinados a jateamento ou triboquímico.",
+        reference: "Lima et al. – Bonding Efficacy of Universal Resin Adhesives to Zirconia."
+      },
+      {
+        text: "19) O principal tipo de estudo incluído na revisão de zircônia foi:",
+        options: [
+          "Ensaio clínico randomizado",
+          "Estudos in vitro de resistência de união",
+          "Estudo de coorte",
+          "Estudo ecológico"
+        ],
+        correct: 1,
+        comment: "A maior parte das evidências vem de ensaios in vitro de resistência de união.",
+        reference: "Lima et al. – Bonding Efficacy of Universal Resin Adhesives to Zirconia."
+      },
+      {
+        text: "20) A recomendação geral da revisão para clínica é considerar:",
+        options: [
+          "Uso arbitrário de qualquer adesivo",
+          "Compatibilidade do sistema, presença de MDP e protocolo de superfície",
+          "Evitar qualquer tipo de condicionamento",
+          "Não utilizar zircônia em próteses fixas"
+        ],
+        correct: 1,
+        comment: "O clínico deve atentar para química do adesivo (MDP), protocolo de jateamento e recomendações do fabricante.",
+        reference: "Lima et al. – Bonding Efficacy of Universal Resin Adhesives to Zirconia."
+      },
+
+      // === ARTIGO 3 – Sindemia obesidade, RI, cárie e periodontite ===
+      {
+        text: "21) No estudo sindêmico com adolescentes, qual conjunto de fatores esteve associado à maior carga de doença oral?",
+        options: [
+          "Baixo consumo de açúcar e alta escolaridade",
+          "Desigualdade social, obesidade e resistência à insulina",
+          "Prática intensa de atividade física e dieta restrita",
+          "Uso regular de fio dental e bochechos"
+        ],
+        correct: 1,
+        comment: "Desigualdades sociais, obesidade e resistência à insulina integraram o quadro sindêmico com cárie e periodontite.",
+        reference: "Artigo – Obesity, Insulin Resistance, Caries and Periodontitis: Syndemic Framework."
+      },
+      {
+        text: "22) O desfecho principal do estudo sindêmico foi:",
+        options: [
+          "Perda dentária total",
+          "Índice de placa visível isolado",
+          "Carga de doença oral crônica (cárie + periodontite)",
+          "Apenas profundidade de sondagem"
+        ],
+        correct: 2,
+        comment: "Os autores trabalharam com uma variável latente representando a carga de doença oral crônica.",
+        reference: "Artigo – Obesity, Insulin Resistance, Caries and Periodontitis: Syndemic Framework."
+      },
+      {
+        text: "23) O tipo de modelo estatístico usado para avaliar interações entre condições no estudo foi:",
+        options: [
+          "Regressão linear simples",
+          "Modelo de equações estruturais (SEM)",
+          "ANOVA de uma via",
+          "Teste t pareado"
+        ],
+        correct: 1,
+        comment: "Foi utilizado SEM para modelar relações entre fatores sociais, metabólicos e desfechos orais.",
+        reference: "Artigo – Obesity, Insulin Resistance, Caries and Periodontitis: Syndemic Framework."
+      },
+      {
+        text: "24) O conceito de 'sindemia' no estudo indica que:",
+        options: [
+          "As doenças ocorrem de forma independente",
+          "As doenças competem entre si por recursos",
+          "As doenças interagem negativamente e se potencializam",
+          "Não há relação entre condições sistêmicas e bucais"
+        ],
+        correct: 2,
+        comment: "Sindemia expressa a interação sinérgica de múltiplas doenças influenciadas por contexto social.",
+        reference: "Artigo – Obesity, Insulin Resistance, Caries and Periodontitis: Syndemic Framework."
+      },
+      {
+        text: "25) A população avaliada no estudo eram adolescentes de qual faixa etária?",
+        options: [
+          "10–12 anos",
+          "13–15 anos",
+          "18–19 anos",
+          "25–30 anos"
+        ],
+        correct: 2,
+        comment: "Tratava-se de jovens de 18–19 anos da coorte de São Luís (RPS).",
+        reference: "Artigo – Obesity, Insulin Resistance, Caries and Periodontitis: Syndemic Framework."
+      },
+      {
+        text: "26) Entre os fatores comportamentais incluídos no modelo sindêmico estavam:",
+        options: [
+          "Consumo de açúcar, tabagismo e álcool",
+          "Horas de sono e uso de fio dental",
+          "Exposição ao sol e uso de flúor",
+          "Apenas tabagismo"
+        ],
+        correct: 0,
+        comment: "Consumo de açúcar, tabaco e álcool foram considerados na análise.",
+        reference: "Artigo – Obesity, Insulin Resistance, Caries and Periodontitis: Syndemic Framework."
+      },
+      {
+        text: "27) A resistência à insulina no estudo foi estimada por:",
+        options: [
+          "HOMA-IR apenas",
+          "TyG, TG/HDL e VLDL",
+          "Hemoglobina glicada isolada",
+          "Insulina basal isolada"
+        ],
+        correct: 1,
+        comment: "Foram utilizados índices como TyG e TG/HDL para caracterizar resistência insulínica.",
+        reference: "Artigo – Obesity, Insulin Resistance, Caries and Periodontitis: Syndemic Framework."
+      },
+      {
+        text: "28) Um dos principais achados foi que a desigualdade social:",
+        options: [
+          "Não se relacionou a doenças bucais",
+          "Apareceu como determinante relevante na carga de doença oral",
+          "Protegeu contra periodontite",
+          "Apenas influenciou cárie, mas não periodontite"
+        ],
+        correct: 1,
+        comment: "As desigualdades sociais mostraram impacto importante na piora da condição bucal.",
+        reference: "Artigo – Obesity, Insulin Resistance, Caries and Periodontitis: Syndemic Framework."
+      },
+      {
+        text: "29) A variável latente de 'carga de doença crônica oral' incluía principalmente:",
+        options: [
+          "Somente cárie ativa",
+          "Somente sangramento gengival",
+          "Cárie, sangramento, profundidade de sondagem e perda de inserção",
+          "Apenas número de dentes presentes"
+        ],
+        correct: 2,
+        comment: "O constructo considerou múltiplos indicadores de doença periodontal e cárie.",
+        reference: "Artigo – Obesity, Insulin Resistance, Caries and Periodontitis: Syndemic Framework."
+      },
+      {
+        text: "30) Em termos de implicação clínica, o estudo sugere que o controle da periodontite:",
+        options: [
+          "Pode ser feito isoladamente, sem olhar para obesidade ou dieta",
+          "Precisa considerar fatores metabólicos e sociais em conjunto",
+          "Só depende de profilaxia mecânica",
+          "É indiferente ao contexto socioeconômico"
+        ],
+        correct: 1,
+        comment: "A visão sindêmica exige abordagem integrada dos determinantes metabólicos, comportamentais e sociais.",
+        reference: "Artigo – Obesity, Insulin Resistance, Caries and Periodontitis: Syndemic Framework."
+      },
+
+      // === ARTIGO 4 – PBM + PRF na recuperação do NAI ===
+      {
+        text: "31) No estudo sobre PBM e produtos sanguíneos na lesão do nervo alveolar inferior, qual produto foi frequentemente combinado com PBM?",
+        options: [
+          "CGF",
+          "L-PRF",
+          "PRP",
+          "Nenhum, apenas PBM"
+        ],
+        correct: 1,
+        comment: "Alguns ensaios testaram a combinação de L-PRF com PBM, sugerindo efeito sinérgico.",
+        reference: "Nasiri et al. – Blood Products and Photobiomodulation Therapy for Inferior Alveolar Nerve Injury."
+      },
+      {
+        text: "32) Em geral, o uso isolado de PRF/CGF/L-PRF na cirurgia ortognática resultou em:",
+        options: [
+          "Piora da sensibilidade",
+          "Nenhuma diferença",
+          "Melhora na recuperação neurossensorial",
+          "Aumento de dor neuropática"
+        ],
+        correct: 2,
+        comment: "Os estudos mostraram melhoria da função sensitiva com o uso de concentrados plaquetários.",
+        reference: "Nasiri et al. – Blood Products and Photobiomodulation Therapy for IAN Injury."
+      },
+      {
+        text: "33) Na PBM utilizada nesses estudos, os comprimentos de onda mais comuns estavam em qual faixa?",
+        options: [
+          "Luz azul (400–450 nm)",
+          "Vermelho/infravermelho próximo (660–880 nm)",
+          "Ultravioleta",
+          "Micro-ondas"
+        ],
+        correct: 1,
+        comment: "Os protocolos mais comuns utilizaram faixas de 660–880 nm, típicas de PBM.",
+        reference: "Nasiri et al. – Blood Products and Photobiomodulation Therapy for IAN Injury."
+      },
+      {
+        text: "34) Quantos estudos reportaram efeitos adversos relevantes com PBM ou L-PRF/APRF/CGF?",
+        options: [
+          "Vários estudos",
+          "Apenas um",
+          "Nenhum estudo relatou eventos adversos significativos",
+          "Metade dos estudos"
+        ],
+        correct: 2,
+        comment: "A revisão aponta ausência de eventos adversos importantes com essas terapias adjuntas.",
+        reference: "Nasiri et al. – Blood Products and Photobiomodulation Therapy for IAN Injury."
+      },
+      {
+        text: "35) Entre os testes sensoriais utilizados para avaliar o nervo, encontramos:",
+        options: [
+          "Apenas VAS",
+          "TPD, BDD, discriminadores térmicos e de dor",
+          "Somente termografia",
+          "Apenas eletromiografia"
+        ],
+        correct: 1,
+        comment: "Testes como two-point discrimination (TPD), brush directional discrimination (BDD) e discriminação térmica foram utilizados.",
+        reference: "Nasiri et al. – Blood Products and Photobiomodulation Therapy for IAN Injury."
+      },
+      {
+        text: "36) Um dos achados foi que protocolos com PBM iniciados mais precocemente:",
+        options: [
+          "Não mostraram diferença alguma",
+          "Tiveram recuperação mais rápida da sensibilidade",
+          "Foram sempre inferiores aos protocolos tardios",
+          "Causaram piora irreversível"
+        ],
+        correct: 1,
+        comment: "Estudos sugerem melhor recuperação quando a PBM é iniciada nas fases mais precoces pós-operatórias.",
+        reference: "Nasiri et al. – Blood Products and Photobiomodulation Therapy for IAN Injury."
+      },
+      {
+        text: "37) Em termos de parâmetros de PBM, houve grande variabilidade em:",
+        options: [
+          "Comprimento de onda, energia, número de sessões e pontos de aplicação",
+          "Apenas potência do aparelho",
+          "Apenas marca do laser",
+          "Somente no tempo de cada sessão"
+        ],
+        correct: 0,
+        comment: "A revisão destaca ampla heterogeneidade de dosimetria, dificultando padronização.",
+        reference: "Nasiri et al. – Blood Products and Photobiomodulation Therapy for IAN Injury."
+      },
+      {
+        text: "38) O mecanismo proposto para PBM em nervo inclui:",
+        options: [
+          "Aumento de necrose",
+          "Estímulo à regeneração neural e modulação inflamatória",
+          "Inibição total do metabolismo",
+          "Apenas efeito placebo"
+        ],
+        correct: 1,
+        comment: "PBM pode modular inflamação, promover analgesia e favorecer regeneração de fibras nervosas.",
+        reference: "Nasiri et al. – Blood Products and Photobiomodulation Therapy for IAN Injury."
+      },
+      {
+        text: "39) L-PRF, A-PRF e CGF são classificados como:",
+        options: [
+          "Materiais aloplásticos",
+          "Concentrados plaquetários/fatores de crescimento autólogos",
+          "Metais pesados",
+          "Antibióticos sistêmicos"
+        ],
+        correct: 1,
+        comment: "São produtos derivados do sangue do próprio paciente, ricos em plaquetas, leucócitos e fatores de crescimento.",
+        reference: "Nasiri et al. – Blood Products and Photobiomodulation Therapy for IAN Injury."
+      },
+      {
+        text: "40) A principal conclusão da revisão foi que:",
+        options: [
+          "PBM e produtos sanguíneos não têm qualquer papel clínico",
+          "Evidências preliminares indicam benefício na recuperação do nervo, mas com necessidade de estudos padronizados",
+          "São terapias proibidas em cirurgia ortognática",
+          "Devem substituir completamente a técnica cirúrgica adequada"
+        ],
+        correct: 1,
+        comment: "Há promessa de benefício, mas faltam protocolos consistentes e ensaios clínicos de alta qualidade.",
+        reference: "Nasiri et al. – Blood Products and Photobiomodulation Therapy for IAN Injury."
+      },
+
+      // === ARTIGO 5 – Bibliometria MIH ===
+      {
+        text: "41) A análise bibliométrica sobre MIH mostrou maior volume de publicações em qual período?",
+        options: [
+          "Antes de 2000",
+          "Entre 2000–2005",
+          "Após 2017, com pico em 2022",
+          "Somente em 2010"
+        ],
+        correct: 2,
+        comment: "Houve crescimento importante após 2017, atingindo pico por volta de 2022.",
+        reference: "Pires et al. – Treatment of Molar-Incisor Hypomineralization: Bibliometric Analysis."
+      },
+      {
+        text: "42) Qual foi uma das principais lacunas identificadas na literatura sobre MIH?",
+        options: [
+          "Excesso de ensaios clínicos randomizados robustos",
+          "Ausência total de estudos de caso",
+          "Poucos ensaios clínicos bem delineados sobre tratamentos",
+          "Número excessivo de revisões sistemáticas"
+        ],
+        correct: 2,
+        comment: "Os autores destacam a escassez de ensaios clínicos sólidos e com seguimento prolongado.",
+        reference: "Pires et al. – Treatment of MIH: Bibliometric Analysis."
+      },
+      {
+        text: "43) Entre os periódicos que mais publicaram sobre MIH, destaca-se:",
+        options: [
+          "European Archives of Paediatric Dentistry",
+          "The Lancet",
+          "New England Journal of Medicine",
+          "Journal of Oral Implantology"
+        ],
+        correct: 0,
+        comment: "O European Archives of Paediatric Dentistry foi um dos periódicos mais produtivos em MIH.",
+        reference: "Pires et al. – Treatment of MIH: Bibliometric Analysis."
+      },
+      {
+        text: "44) De acordo com o estudo, a MIH é considerada:",
+        options: [
+          "Condição rara e de baixo impacto",
+          "Um problema de saúde pública com impacto psicossocial",
+          "Apenas uma questão estética leve",
+          "Doença exclusiva de adultos"
+        ],
+        correct: 1,
+        comment: "A MIH afeta qualidade de vida, estética e função, sendo problema relevante de saúde pública.",
+        reference: "Pires et al. – Treatment of MIH: Bibliometric Analysis."
+      },
+      {
+        text: "45) A prevalência global aproximada de MIH citada na literatura é:",
+        options: [
+          "2–3%",
+          "5–7%",
+          "13–14%",
+          "35–40%"
+        ],
+        correct: 2,
+        comment: "Estudos indicam prevalência ao redor de 13,5% em média mundial.",
+        reference: "Pires et al. – Treatment of MIH: Bibliometric Analysis."
+      },
+      {
+        text: "46) Entre os tratamentos restauradores estudados em MIH encontram-se:",
+        options: [
+          "Somente extração de molares",
+          "Infiltração resinosa, ionômeros e resinas compostas",
+          "Apenas restaurações metálicas fundidas",
+          "Uso exclusivo de amálgama"
+        ],
+        correct: 1,
+        comment: "Materiais como GIC, resinas compostas, selantes e infiltração resinosa foram amplamente abordados.",
+        reference: "Pires et al. – Treatment of MIH: Bibliometric Analysis."
+      },
+      {
+        text: "47) O impacto psicossocial da MIH é particularmente relevante em:",
+        options: [
+          "Incisivos e caninos anteriores",
+          "Molares apenas",
+          "Pré-molares apenas",
+          "Dentes decíduos"
+        ],
+        correct: 0,
+        comment: "As opacidades em incisivos causam desconforto estético e podem levar a bullying e baixa autoestima.",
+        reference: "Pires et al. – Treatment of MIH: Bibliometric Analysis."
+      },
+      {
+        text: "48) A bibliometria apontou concentração de produção em quais regiões?",
+        options: [
+          "América do Sul e África central exclusivamente",
+          "Europa e Oceania, com destaque para alguns países",
+          "Apenas Ásia",
+          "Nenhum padrão geográfico definido"
+        ],
+        correct: 1,
+        comment: "Países europeus e da Oceania figuram com forte presença nas publicações.",
+        reference: "Pires et al. – Treatment of MIH: Bibliometric Analysis."
+      },
+      {
+        text: "49) Uma dificuldade metodológica frequente nos estudos de MIH é:",
+        options: [
+          "Definição e padronização diagnóstica entre pesquisas",
+          "Impossibilidade de exame clínico",
+          "Ausência de radiografias",
+          "Falta de pacientes com MIH"
+        ],
+        correct: 0,
+        comment: "Variações nos critérios de diagnóstico dificultam comparações de prevalência e estratégias terapêuticas.",
+        reference: "Pires et al. – Treatment of MIH: Bibliometric Analysis."
+      },
+      {
+        text: "50) Em termos de direção futura, o artigo recomenda:",
+        options: [
+          "Encerrar pesquisas em MIH",
+          "Aumentar ensaios clínicos, padronizar desfechos e avaliar qualidade de vida",
+          "Focar apenas em estudos in vitro",
+          "Analisar somente radiografias panorâmicas"
+        ],
+        correct: 1,
+        comment: "Os autores conclamam por ensaios clínicos robustos, padronização e inclusão de medidas de qualidade de vida.",
+        reference: "Pires et al. – Treatment of MIH: Bibliometric Analysis."
+      },
+
+      // === ARTIGO 6 – HLA e periodontite em DM1 ===
+      {
+        text: "51) No estudo com diabéticos tipo 1, qual alelo HLA esteve associado à periodontite severa?",
+        options: [
+          "DRB1*01",
+          "DRB1*03",
+          "DQA1*02",
+          "DQB1*06"
+        ],
+        correct: 1,
+        comment: "Os alelos DRB1*03 e DRB1*15 foram associados à periodontite severa e generalizada.",
+        reference: "Artigo – HLA Polymorphisms Linked to Severity and Extent of Periodontitis in Type 1 Diabetes."
+      },
+      {
+        text: "52) Além da gravidade, esses alelos também se associaram a:",
+        options: [
+          "Melhor resposta ao tratamento periodontal",
+          "Menor perda óssea",
+          "Maior extensão da periodontite (generalizada)",
+          "Ausência de inflamação gengival"
+        ],
+        correct: 2,
+        comment: "Os alelos foram relacionados tanto à severidade quanto à extensão generalizada da periodontite.",
+        reference: "Artigo – HLA Polymorphisms & Periodontitis in T1D."
+      },
+      {
+        text: "53) Qual classe de moléculas HLA foi avaliada nesse estudo?",
+        options: [
+          "Classe I (A, B, C)",
+          "Classe II (DRB1, DQA1, DQB1)",
+          "Classe III (complemento)",
+          "Apenas HLA-C"
+        ],
+        correct: 1,
+        comment: "Foram estudados genes de classe II: DRB1, DQA1 e DQB1.",
+        reference: "Artigo – HLA Polymorphisms & Periodontitis in T1D."
+      },
+      {
+        text: "54) A população avaliada foi descrita como:",
+        options: [
+          "Geneticamente homogênea",
+          "Com forte miscigenação (europeia, africana, indígena)",
+          "Exclusivamente europeia",
+          "Exclusivamente africana"
+        ],
+        correct: 1,
+        comment: "A amostra era de população brasileira altamente miscigenada, importante para interpretação genética.",
+        reference: "Artigo – HLA Polymorphisms & Periodontitis in T1D."
+      },
+      {
+        text: "55) O desenho do estudo HLA foi:",
+        options: [
+          "Ensaio clínico randomizado",
+          "Estudo transversal",
+          "Coorte prospectiva de 10 anos",
+          "Estudo ecológico"
+        ],
+        correct: 1,
+        comment: "Foi um estudo transversal com avaliação clínica e genotipagem.",
+        reference: "Artigo – HLA Polymorphisms & Periodontitis in T1D."
+      },
+      {
+        text: "56) A classificação periodontal adotada baseou-se em qual workshop?",
+        options: [
+          "Workshop de 1989",
+          "Workshop de 1999",
+          "World Workshop 2017",
+          "Não foi utilizada classificação formal"
+        ],
+        correct: 2,
+        comment: "Utilizou-se a classificação mais recente de 2017 para estadiamento e extensão.",
+        reference: "Artigo – HLA Polymorphisms & Periodontitis in T1D."
+      },
+      {
+        text: "57) HLA-DQA1 e DQB1, neste estudo, mostraram:",
+        options: [
+          "Associação forte com periodontite severa",
+          "Associação apenas com gengivite",
+          "Ausência de associação significativa com severidade",
+          "Efeito protetor absoluto"
+        ],
+        correct: 2,
+        comment: "As associações significativas foram observadas sobretudo para DRB1*03 e DRB1*15.",
+        reference: "Artigo – HLA Polymorphisms & Periodontitis in T1D."
+      },
+      {
+        text: "58) Clinicamente, o estudo sugere que esses marcadores HLA podem:",
+        options: [
+          "Ser ignorados na avaliação de risco",
+          "Auxiliar na identificação de pacientes com maior predisposição à periodontite severa",
+          "Substituir todos os indicadores clínicos",
+          "Dispensar o exame periodontal"
+        ],
+        correct: 1,
+        comment: "Marcadores genéticos podem contribuir para estratificação de risco, mas não substituem exame clínico.",
+        reference: "Artigo – HLA Polymorphisms & Periodontitis in T1D."
+      },
+      {
+        text: "59) A medida de ancestralidade autossômica adicionou ao estudo a capacidade de:",
+        options: [
+          "Excluir todos os não europeus",
+          "Avaliar composição étnica e ajustar potenciais vieses",
+          "Dispensar o uso de HLA",
+          "Determinar renda familiar"
+        ],
+        correct: 1,
+        comment: "A ancestralidade auxiliou na interpretação dos resultados em contexto de miscigenação.",
+        reference: "Artigo – HLA Polymorphisms & Periodontitis in T1D."
+      },
+      {
+        text: "60) Um possível mecanismo para a associação dos alelos DRB1*03 e DRB1*15 com periodontite é:",
+        options: [
+          "Interferência na apresentação de antígenos e resposta imune exacerbada",
+          "Aumento da produção de saliva",
+          "Diminuição da glicose plasmática",
+          "Bloqueio da proliferação bacteriana"
+        ],
+        correct: 0,
+        comment: "Variações de HLA classe II afetam a apresentação de antígeno e a resposta inflamatória do hospedeiro.",
+        reference: "Artigo – HLA Polymorphisms & Periodontitis in T1D."
+      },
+
+      // === ARTIGO 7 – NSPT em transplantados renais ===
+      {
+        text: "61) No estudo com transplantados renais, o NSPT resultou em redução significativa de:",
+        options: [
+          "Leucócitos e ácido úrico",
+          "Hemoglobina e hematócrito",
+          "Creatinina e ureia",
+          "Troponina e LDL"
+        ],
+        correct: 0,
+        comment: "Houve associação entre boa resposta periodontal e queda de leucócitos e ácido úrico.",
+        reference: "Artigo – Clinical Response to NSPT in Kidney Transplant Recipients."
+      },
+      {
+        text: "62) Qual era o desfecho clínico periodontal principal medido?",
+        options: [
+          "Número de dentes cariados",
+          "PPD, CAL e BOP",
+          "Mobilidade dentária apenas",
+          "Índice de placa isolado"
+        ],
+        correct: 1,
+        comment: "Foram avaliados parâmetros periodontais clássicos: profundidade de sondagem, inserção clínica e sangramento.",
+        reference: "Artigo – Clinical Response to NSPT in Kidney Transplant Recipients."
+      },
+      {
+        text: "63) O NSPT foi realizado em:",
+        options: [
+          "Múltiplas sessões hospitalares",
+          "Sessão única de raspagem e alisamento radicular",
+          "Somente polimento coronário",
+          "Apenas bochechos antissépticos"
+        ],
+        correct: 1,
+        comment: "O protocolo utilizou sessão única com raspagem supra e subgengival, ultrassom e curetas.",
+        reference: "Artigo – Clinical Response to NSPT in Kidney Transplant Recipients."
+      },
+      {
+        text: "64) Qual a principal implicação clínica desse achado?",
+        options: [
+          "Periodontite não impacta inflamação sistêmica",
+          "Tratar periodontite pode ajudar a reduzir inflamação sistêmica em transplantados",
+          "NSPT é contraindicado em transplantados",
+          "Apenas terapia cirúrgica é eficaz"
+        ],
+        correct: 1,
+        comment: "O estudo sugere que cuidar da periodontite pode contribuir para melhor controle inflamatório sistêmico no transplante.",
+        reference: "Artigo – Clinical Response to NSPT in Kidney Transplant Recipients."
+      },
+      {
+        text: "65) O período de acompanhamento após NSPT foi de:",
+        options: [
+          "7 dias",
+          "30 dias",
+          "90 dias",
+          "2 anos"
+        ],
+        correct: 2,
+        comment: "As reavaliações ocorreram 90 dias após a intervenção.",
+        reference: "Artigo – Clinical Response to NSPT in Kidney Transplant Recipients."
+      },
+      {
+        text: "66) A ausência de alteração significativa em creatinina provavelmente se explica por:",
+        options: [
+          "Melhora imediata da função do enxerto",
+          "Curto período de acompanhamento e controle medicamentoso estável",
+          "Falha do tratamento periodontal",
+          "Erro de laboratório"
+        ],
+        correct: 1,
+        comment: "A função renal é mais estável e não se altera rapidamente após intervenções locais.",
+        reference: "Artigo – Clinical Response to NSPT in Kidney Transplant Recipients."
+      },
+      {
+        text: "67) Cerca de 30% dos pacientes do estudo eram:",
+        options: [
+          "Hipertensos",
+          "Diabéticos",
+          "Gestantes",
+          "Tabagistas ativos"
+        ],
+        correct: 1,
+        comment: "A presença de diabetes pode modular a resposta ao NSPT.",
+        reference: "Artigo – Clinical Response to NSPT in Kidney Transplant Recipients."
+      },
+      {
+        text: "68) O estudo reforça a visão de que a periodontite em transplantados renais:",
+        options: [
+          "É irrelevante para desfechos sistêmicos",
+          "É apenas um achado estético",
+          "Representa foco infeccioso e inflamatório crônico",
+          "Dispensa tratamento regular"
+        ],
+        correct: 2,
+        comment: "A periodontite pode ser fonte de inflamação crônica e infecções locais/sistêmicas.",
+        reference: "Artigo – Clinical Response to NSPT in Kidney Transplant Recipients."
+      },
+      {
+        text: "69) A queda nos níveis séricos de leucócitos após NSPT indica:",
+        options: [
+          "Imunossupressão perigosa",
+          "Redução da inflamação sistêmica",
+          "Erro de coleta sanguínea",
+          "Falta de adesão ao tratamento"
+        ],
+        correct: 1,
+        comment: "A diminuição sugere redução do estado inflamatório sistêmico.",
+        reference: "Artigo – Clinical Response to NSPT in Kidney Transplant Recipients."
+      },
+      {
+        text: "70) Em termos de integração multiprofissional, o artigo sugere que o cirurgião-dentista:",
+        options: [
+          "Não precisa dialogar com o nefrologista",
+          "É figura central no controle de focos infecciosos e inflamatórios bucais",
+          "Deve atuar de forma isolada",
+          "Só deve intervir em urgências"
+        ],
+        correct: 1,
+        comment: "O cuidado periodontal integra-se ao acompanhamento nefrológico e à proteção do enxerto.",
+        reference: "Artigo – Clinical Response to NSPT in Kidney Transplant Recipients."
+      },
+
+      // === ARTIGO 8 – Infecção em coroas íntegras em HbSS ===
+      {
+        text: "71) O estudo em pacientes com anemia falciforme (HbSS) mostrou que coroas clinicamente íntegras podem:",
+        options: [
+          "Ser sempre estéreis",
+          "Conter infecção bacteriana interna",
+          "Ser mais radiopacas sem relevância clínica",
+          "Ter esmalte mais duro que o normal"
+        ],
+        correct: 1,
+        comment: "Foi identificada infecção interna em coroas aparentemente íntegras clinicamente.",
+        reference: "Artigo – Is There Bacterial Infection in Intact Crowns of Teeth with Sickle Cell Anemia?"
+      },
+      {
+        text: "72) Esse achado reforça a importância de:",
+        options: [
+          "Considerar apenas sinais clínicos superficiais",
+          "Desconsiderar sintomas do paciente",
+          "Avaliar exames radiográficos e contexto sistêmico",
+          "Evitar qualquer intervenção endodôntica"
+        ],
+        correct: 2,
+        comment: "O contexto sistêmico e exames complementares são fundamentais na tomada de decisão.",
+        reference: "Artigo – Is There Bacterial Infection in Intact Crowns in HbSS."
+      },
+      {
+        text: "73) O desenho do estudo foi descrito como:",
+        options: [
+          "Ensaio clínico randomizado",
+          "Série de casos aninhada em coorte",
+          "Estudo ecológico",
+          "Revisão narrativa"
+        ],
+        correct: 1,
+        comment: "A pesquisa foi caracterizada como case series nested in a cohort.",
+        reference: "Artigo – Is There Bacterial Infection in Intact Crowns in HbSS."
+      },
+      {
+        text: "74) A condição sistêmica dos pacientes avaliados foi:",
+        options: [
+          "Diabetes tipo 1",
+          "Doença renal crônica",
+          "Anemia falciforme (HbSS)",
+          "Hipertensão controlada"
+        ],
+        correct: 2,
+        comment: "Todos os pacientes tinham diagnóstico de anemia falciforme (HbSS).",
+        reference: "Artigo – Is There Bacterial Infection in Intact Crowns in HbSS."
+      },
+      {
+        text: "75) A presença de infecção em coroas íntegras implica que o clínico deve:",
+        options: [
+          "Ignorar dor sem lesão visível",
+          "Sempre aguardar o rompimento da coroa para intervir",
+          "Considerar endodontia ou intervenção mesmo sem fratura visível se houver sinais radiográficos e sintomas",
+          "Extrair sistematicamente todos os dentes"
+        ],
+        correct: 2,
+        comment: "Sintomas, radiolucidez e condição sistêmica justificam condutas mais proativas.",
+        reference: "Artigo – Is There Bacterial Infection in Intact Crowns in HbSS."
+      },
+      {
+        text: "76) Em pacientes HbSS, a fisiopatologia da doença pode levar a:",
+        options: [
+          "Isquemia e necrose pulpar silenciosa",
+          "Aumento da vascularização pulpar protetora",
+          "Imunidade local absoluta",
+          "Ausência de dor em qualquer situação"
+        ],
+        correct: 0,
+        comment: "Crises vaso-oclusivas podem comprometer microcirculação pulpar e levar à necrose.",
+        reference: "Artigo – Is There Bacterial Infection in Intact Crowns in HbSS."
+      },
+      {
+        text: "77) O estudo sugere que a avaliação endodôntica em HbSS deve ser:",
+        options: [
+          "Idêntica à população geral, sem ajustes",
+          "Mais cautelosa e integrada ao quadro sistêmico",
+          "Totalmente desnecessária",
+          "Baseada apenas em testes térmicos"
+        ],
+        correct: 1,
+        comment: "Deve-se considerar maior suscetibilidade a alterações pulpares e ósseas nesses pacientes.",
+        reference: "Artigo – Is There Bacterial Infection in Intact Crowns in HbSS."
+      },
+      {
+        text: "78) A combinação de dor, alterações radiográficas e HbSS sugere que o dente pode:",
+        options: [
+          "Ser ignorado se a coroa estiver intacta",
+          "Necessitar de investigação mais profunda, incluindo possível tratamento endodôntico",
+          "Ser tratado apenas com analgésicos",
+          "Ser acompanhado indefinidamente sem intervenção"
+        ],
+        correct: 1,
+        comment: "A tríade condição sistêmica + sinais radiográficos + sintomas exige atenção ampliada.",
+        reference: "Artigo – Is There Bacterial Infection in Intact Crowns in HbSS."
+      },
+      {
+        text: "79) A expressão 'intact crown' no título refere-se a:",
+        options: [
+          "Dente sem cárie e sem restauração visível",
+          "Dente totalmente sem raiz",
+          "Dente somente com restauração metálica",
+          "Dente decíduo apenas"
+        ],
+        correct: 0,
+        comment: "Mesmo sem lesão visível na coroa, havia infecção associada.",
+        reference: "Artigo – Is There Bacterial Infection in Intact Crowns in HbSS."
+      },
+      {
+        text: "80) Para o odontopediatra ou clínico geral, o estudo reforça que em HbSS:",
+        options: [
+          "Sintomas sempre são psicossomáticos",
+          "Não há necessidade de Rx",
+          "A abordagem deve ser individualizada, com base em exame clínico, radiográfico e sistêmico",
+          "Apenas extrações são indicadas"
+        ],
+        correct: 2,
+        comment: "A conduta precisa integrar dados clínicos e sistêmicos para decisão segura.",
+        reference: "Artigo – Is There Bacterial Infection in Intact Crowns in HbSS."
+      },
+
+      // === ARTIGO 9 – Global Perspectives older adults ===
+      {
+        text: "81) No artigo sobre políticas globais de saúde bucal para idosos, destaca-se que o envelhecimento populacional exige:",
+        options: [
+          "Redução de serviços odontológicos",
+          "Apenas foco em extrações",
+          "Integração da saúde bucal às políticas de envelhecimento saudável",
+          "Substituição do SUS por planos privados"
+        ],
+        correct: 2,
+        comment: "O texto defende integração da saúde bucal às estratégias de envelhecimento saudável.",
+        reference: "Artigo – Global Perspectives of Oral Health Policies for Older Adults."
+      },
+      {
+        text: "82) Uma dificuldade comum em muitos países é:",
+        options: [
+          "Excesso de financiamento em saúde bucal",
+          "Baixa cobertura de serviços para idosos",
+          "Pouca demanda por próteses",
+          "Superávit de cirurgiões-dentistas geriatras"
+        ],
+        correct: 1,
+        comment: "O artigo enfatiza baixa cobertura, desigualdade de acesso e falta de serviços específicos.",
+        reference: "Artigo – Global Perspectives of Oral Health Policies for Older Adults."
+      },
+      {
+        text: "83) O texto ressalta que, para idosos, a saúde bucal impacta diretamente:",
+        options: [
+          "Apenas estética",
+          "Apenas mortalidade",
+          "Qualidade de vida, nutrição e interação social",
+          "Somente risco de cárie radicular"
+        ],
+        correct: 2,
+        comment: "A saúde bucal está ligada a nutrição, comunicação, autoestima e bem-estar geral.",
+        reference: "Artigo – Global Perspectives of Oral Health Policies for Older Adults."
+      },
+      {
+        text: "84) Um dos desafios citados é:",
+        options: [
+          "Excesso de próteses bem adaptadas",
+          "Ausência total de doenças crônicas",
+          "Complexidade de idosos com multimorbidades e polifarmácia",
+          "Pouca necessidade de coordenação entre profissionais"
+        ],
+        correct: 2,
+        comment: "Multimorbidades e polifarmácia dificultam o cuidado odontológico integrado ao cuidado geral.",
+        reference: "Artigo – Global Perspectives of Oral Health Policies for Older Adults."
+      },
+      {
+        text: "85) O artigo destaca a importância de qual abordagem de cuidado para idosos?",
+        options: [
+          "Cuidado fragmentado por especialidade",
+          "Modelo centrado apenas no dentista",
+          "Modelo de cuidado interprofissional e centrado na pessoa",
+          "Ausência de coordenação"
+        ],
+        correct: 2,
+        comment: "Abordagens interprofissionais são fundamentais para idosos frágeis.",
+        reference: "Artigo – Global Perspectives of Oral Health Policies for Older Adults."
+      },
+      {
+        text: "86) Em muitos países, a cobertura de saúde bucal para idosos é:",
+        options: [
+          "Universal e plena",
+          "Limitada e frequentemente não incluída em seguros públicos",
+          "Restrita apenas a cirurgias estéticas",
+          "Exclusiva para implantes"
+        ],
+        correct: 1,
+        comment: "Há lacunas importantes na cobertura de serviços odontológicos para idosos.",
+        reference: "Artigo – Global Perspectives of Oral Health Policies for Older Adults."
+      },
+      {
+        text: "87) O conceito de 'oral health-related quality of life' (OHRQoL) refere-se a:",
+        options: [
+          "Apenas número de dentes presentes",
+          "Impacto da saúde bucal na vida diária e bem-estar",
+          "Tempo de escovação",
+          "Quantidade de próteses fixas"
+        ],
+        correct: 1,
+        comment: "OHRQoL inclui dor, função, estética, interação social e autoestima.",
+        reference: "Artigo – Global Perspectives of Oral Health Policies for Older Adults."
+      },
+      {
+        text: "88) Países com sistemas universais consolidados ainda enfrentam problemas em:",
+        options: [
+          "Capacitação de dentistas para geriatria, acessibilidade e coordenação cuidado social/saúde",
+          "Disponibilidade de água",
+          "Produção de escovas de dentes",
+          "Número excessivo de CTBs"
+        ],
+        correct: 0,
+        comment: "Mesmo em sistemas robustos, faltam profissionais treinados e serviços adaptados aos idosos frágeis.",
+        reference: "Artigo – Global Perspectives of Oral Health Policies for Older Adults."
+      },
+      {
+        text: "89) O artigo reforça que políticas de saúde bucal para idosos devem considerar:",
+        options: [
+          "Somente prótese total",
+          "Apenas urgências",
+          "Prevenção, reabilitação e manutenção em longo prazo",
+          "Exclusão de cuidados preventivos"
+        ],
+        correct: 2,
+        comment: "A atenção ao idoso precisa ser contínua e abrangente, incluindo prevenção e reabilitação.",
+        reference: "Artigo – Global Perspectives of Oral Health Policies for Older Adults."
+      },
+      {
+        text: "90) Uma estratégia citada para melhorar a atenção ao idoso é:",
+        options: [
+          "Atendimento apenas em hospitais",
+          "Modelos de cuidado domiciliar e em instituições de longa permanência",
+          "Focar apenas em consultórios privados",
+          "Evitar visitas domiciliares"
+        ],
+        correct: 1,
+        comment: "Cuidado domiciliar e institucional adequado é fundamental para idosos dependentes.",
+        reference: "Artigo – Global Perspectives of Oral Health Policies for Older Adults."
+      },
+
+      // === ARTIGO 10 – Cinnamaldehyde e periodontite ===
+      {
+        text: "91) O cinamaldeído, no modelo de periodontite em ratos, teve qual efeito principal?",
+        options: [
+          "Aumentou a perda óssea alveolar",
+          "Não alterou o quadro inflamatório",
+          "Reduziu inflamação e perda óssea",
+          "Causou necrose tecidual intensa"
+        ],
+        correct: 2,
+        comment: "O tratamento com cinamaldeído reduziu inflamação e perda óssea alveolar.",
+        reference: "Artigo – Cinnamaldehyde Modulates Host Immunoinflammatory Responses in Periodontitis."
+      },
+      {
+        text: "92) Nas PBMCs humanas, o cinamaldeído modulou a produção de citocinas, resultando em:",
+        options: [
+          "Aumento de TNF-α e IL-6",
+          "Redução de citocinas pró-inflamatórias e aumento de IL-10",
+          "Nenhuma alteração",
+          "Apenas aumento de IL-17"
+        ],
+        correct: 1,
+        comment: "O cinamaldeído reduziu TNF-α, IL-1β, IL-6, IL-17 e aumentou IL-10.",
+        reference: "Artigo – Cinnamaldehyde Modulates Host Immunoinflammatory Responses."
+      },
+      {
+        text: "93) O alvo principal da modulação de RANKL/OPG pelo cinamaldeído é:",
+        options: [
+          "Células epiteliais",
+          "Osteoclastogênese",
+          "Produção salivar",
+          "Migração neutrofílica"
+        ],
+        correct: 1,
+        comment: "Ao reduzir RANKL e modular OPG, o cinamaldeído interfere na osteoclastogênese.",
+        reference: "Artigo – Cinnamaldehyde Modulates Host Immunoinflammatory Responses."
+      },
+      {
+        text: "94) O estudo com cinamaldeído pode ser classificado como:",
+        options: [
+          "Revisão de literatura",
+          "Estudo clínico randomizado em humanos",
+          "Estudo pré-clínico com modelos in vivo e in vitro",
+          "Relato de caso"
+        ],
+        correct: 2,
+        comment: "O trabalho combina modelo animal (ratos) e modelo celular (PBMC), caracterizando estudo pré-clínico.",
+        reference: "Artigo – Cinnamaldehyde Modulates Host Immunoinflammatory Responses."
+      },
+      {
+        text: "95) A redução de IL-17 é relevante na periodontite porque IL-17:",
+        options: [
+          "É uma citocina exclusivamente anti-inflamatória",
+          "Está associada à ativação de osteoclastos e destruição óssea",
+          "Não atua em osso",
+          "Apenas regula secreção salivar"
+        ],
+        correct: 1,
+        comment: "IL-17 participa de vias que estimulam RANKL e a reabsorção óssea.",
+        reference: "Artigo – Cinnamaldehyde Modulates Host Immunoinflammatory Responses."
+      },
+      {
+        text: "96) O cinamaldeído é derivado principalmente de:",
+        options: [
+          "Pimenta-do-reino",
+          "Canela",
+          "Cravo-da-índia",
+          "Camomila"
+        ],
+        correct: 1,
+        comment: "Cinamaldeído é o principal componente ativo da canela.",
+        reference: "Artigo – Cinnamaldehyde Modulates Host Immunoinflammatory Responses."
+      },
+      {
+        text: "97) Em termos de aplicação clínica futura, o cinamaldeído poderia ser considerado como:",
+        options: [
+          "Substituto completo da raspagem",
+          "Agente adjunto de modulação do hospedeiro",
+          "Apenas aromatizante sem efeito",
+          "Antibiótico sistêmico de primeira linha"
+        ],
+        correct: 1,
+        comment: "Os dados sugerem potencial como agente adjunto na modulação da resposta inflamatória periodontal.",
+        reference: "Artigo – Cinnamaldehyde Modulates Host Immunoinflammatory Responses."
+      },
+      {
+        text: "98) A microtomografia computadorizada (micro-CT) no estudo foi usada para:",
+        options: [
+          "Avaliar apenas volume de polpa",
+          "Quantificar perda óssea alveolar e volume ósseo",
+          "Verificar cárie oclusal",
+          "Analisar esmalte apenas"
+        ],
+        correct: 1,
+        comment: "A micro-CT permitiu análise tridimensional do osso alveolar.",
+        reference: "Artigo – Cinnamaldehyde Modulates Host Immunoinflammatory Responses."
+      },
+      {
+        text: "99) A combinação de modelo animal e PBMCs humanos permite:",
+        options: [
+          "Dispensar qualquer estudo posterior",
+          "Aumentar a força de inferência sobre mecanismos de ação",
+          "Impedir extrapolações clínicas",
+          "Apenas avaliar toxicidade imediata"
+        ],
+        correct: 1,
+        comment: "Abordagens integradas in vivo/in vitro ajudam a esclarecer mecanismos biologicamente plausíveis.",
+        reference: "Artigo – Cinnamaldehyde Modulates Host Immunoinflammatory Responses."
+      },
+      {
+        text: "100) A conclusão geral do estudo é que o cinamaldeído:",
+        options: [
+          "Não interfere na resposta inflamatória",
+          "Agrava a periodontite",
+          "Modula a resposta imuno-inflamatória, reduzindo dano tecidual",
+          "É tóxico em qualquer dose"
+        ],
+        correct: 2,
+        comment: "O cinamaldeído atenuou inflamação e perda óssea, sugerindo potencial terapêutico.",
+        reference: "Artigo – Cinnamaldehyde Modulates Host Immunoinflammatory Responses."
+      }
+    ];
+
+    // ===============================
+    //  VARIÁVEIS GERAIS DO QUIZ
+    // ===============================
+    let currentIndex = 0;
+    let score = 0;
+    let selectedOption = null;
+    let answered = false;
+    let quizFinished = false;
+    let voiceAlwaysOn = false;
+
+    const questionTextEl = document.getElementById("question-text");
+    const optionsContainerEl = document.getElementById("options-container");
+    const questionCounterEl = document.getElementById("question-counter");
+    const scoreCounterEl = document.getElementById("score-counter");
+    const feedbackEl = document.getElementById("feedback");
+    const commentEl = document.getElementById("comment");
+    const referenceEl = document.getElementById("reference");
+    const progressFillEl = document.getElementById("progress-fill");
+    const finalScoreBadgeEl = document.getElementById("final-score-badge");
+    const statusTextEl = document.getElementById("status-text");
+    const btnConfirm = document.getElementById("btn-confirm");
+    const btnNext = document.getElementById("btn-next");
+    const btnRestart = document.getElementById("btn-restart");
+    const btnRead = document.getElementById("btn-read");
+    const btnVoice = document.getElementById("btn-voice");
+
+    // ===============================
+    //  VOZ – LEITURA (TTS)
+    // ===============================
+    function speak(text) {
+      if (!("speechSynthesis" in window)) {
+        console.warn("Leitura por voz não suportada neste navegador.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "pt-BR";
+      utter.rate = 1.0;
+      utter.pitch = 1.0;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakCurrentQuestion() {
+      const q = questions[currentIndex];
+      let text = q.text + ". ";
+      q.options.forEach((opt, idx) => {
+        const letra = String.fromCharCode(65 + idx);
+        text += `Alternativa ${letra}: ${opt}. `;
+      });
+      speak(text);
+    }
+
+    // ===============================
+    //  VOZ – RECONHECIMENTO (STT) – MODO CONTÍNUO
+    // ===============================
+    let recognition = null;
+    let recognizing = false;
+
+    function initRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert("Reconhecimento de voz não é suportado neste navegador (tente Chrome).");
+        return null;
+      }
+      const rec = new SpeechRecognition();
+      rec.lang = "pt-BR";
+      rec.continuous = true; // modo contínuo
+      rec.interimResults = false;
+      return rec;
+    }
+
+    function mapTranscriptToOptionIndex(transcriptRaw) {
+      if (!transcriptRaw) return null;
+      const t = transcriptRaw.toLowerCase().trim();
+
+      const base = t
+        .replace("alternativa", "")
+        .replace("resposta", "")
+        .replace("letra", "")
+        .replace("opção", "")
+        .replace("opcao", "")
+        .trim();
+
+      if (base.startsWith("a")) return 0;
+      if (base.startsWith("b")) return 1;
+      if (base.startsWith("c")) return 2;
+      if (base.startsWith("d")) return 3;
+
+      if (base.includes("um") || base === "1") return 0;
+      if (base.includes("dois") || base === "2") return 1;
+      if (base.includes("três") || base.includes("tres") || base === "3") return 2;
+      if (base.includes("quatro") || base === "4") return 3;
+
+      return null;
+    }
+
+    function setupRecognitionIfNeeded() {
+      if (recognition) return;
+      recognition = initRecognition();
+      if (!recognition) return;
+
+      recognition.onstart = () => {
+        recognizing = true;
+        btnVoice.classList.add("listening");
+        btnVoice.textContent = "🎙️ Modo voz ligado (diga A, B, C ou D)";
+      };
+
+      recognition.onerror = (event) => {
+        console.error("Erro reconhecimento:", event.error);
+      };
+
+      recognition.onend = () => {
+        recognizing = false;
+        btnVoice.classList.remove("listening");
+        btnVoice.textContent = voiceAlwaysOn
+          ? "🎙️ Modo voz ligado (reconectando...)"
+          : "🎙️ Ativar modo voz contínuo";
+
+        if (voiceAlwaysOn && !quizFinished) {
+          try {
+            recognition.start();
+          } catch (e) {
+            console.error("Erro ao reiniciar reconhecimento:", e);
+          }
+        }
+      };
+
+      recognition.onresult = (event) => {
+        const resultIndex = event.results.length - 1;
+        const transcript = event.results[resultIndex][0].transcript;
+        console.log("Voz reconhecida:", transcript);
+
+        if (quizFinished) return;
+
+        const idx = mapTranscriptToOptionIndex(transcript);
+        if (idx === null) {
+          speak("Não entendi a alternativa. Diga, por exemplo: alternativa A, B, C ou D.");
+          return;
+        }
+
+        selectOption(idx);
+        confirmAnswer(true);
+      };
+    }
+
+    function toggleVoiceMode() {
+      setupRecognitionIfNeeded();
+      if (!recognition) return;
+
+      if (!voiceAlwaysOn) {
+        voiceAlwaysOn = true;
+        quizFinished = false;
+        try {
+          recognition.start();
+        } catch (e) {
+          console.error("Erro ao iniciar reconhecimento:", e);
+        }
+        btnVoice.classList.add("listening");
+        btnVoice.textContent = "🎙️ Modo voz ligado (diga A, B, C ou D)";
+        speak("Modo voz contínuo ativado. Responda dizendo alternativa A, B, C ou D.");
+      } else {
+        voiceAlwaysOn = false;
+        if (recognition && recognizing) {
+          recognition.stop();
+        }
+        btnVoice.classList.remove("listening");
+        btnVoice.textContent = "🎙️ Ativar modo voz contínuo";
+        speak("Modo voz contínuo desativado.");
+      }
+    }
+
+    // ===============================
+    //  FUNÇÕES DO QUIZ
+    // ===============================
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      questionTextEl.textContent = q.text;
+      optionsContainerEl.innerHTML = "";
+      selectedOption = null;
+      answered = false;
+      feedbackEl.textContent = "";
+      feedbackEl.className = "feedback";
+      commentEl.textContent = "";
+      referenceEl.textContent = "";
+      btnNext.disabled = true;
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = String.fromCharCode(65+idx) + ") " + opt;
+        btn.addEventListener("click", () => selectOption(idx));
+        optionsContainerEl.appendChild(btn);
+      });
+
+      questionCounterEl.textContent = `Questão ${currentIndex+1} de ${questions.length}`;
+      scoreCounterEl.textContent = `Acertos: ${score}`;
+      const progress = (currentIndex / questions.length) * 100;
+      progressFillEl.style.width = progress + "%";
+      finalScoreBadgeEl.textContent = `Progresso: ${Math.round(progress)}%`;
+      statusTextEl.textContent = "Status: em andamento";
+    }
+
+    function selectOption(idx) {
+      if (answered) return;
+      selectedOption = idx;
+      const buttons = optionsContainerEl.querySelectorAll(".option-btn");
+      buttons.forEach((btn, i) => {
+        btn.classList.toggle("selected", i === idx);
+      });
+    }
+
+    function confirmAnswer(fromVoice = false) {
+      if (answered) return;
+      if (selectedOption === null) {
+        if (!fromVoice) {
+          alert("Selecione uma alternativa (ou responda por voz) antes de confirmar.");
+        }
+        return;
+      }
+
+      answered = true;
+      const q = questions[currentIndex];
+      const buttons = optionsContainerEl.querySelectorAll(".option-btn");
+      buttons.forEach((btn, i) => {
+        btn.classList.remove("selected");
+        if (i === q.correct) {
+          btn.classList.add("correct");
+        }
+        if (i === selectedOption && selectedOption !== q.correct) {
+          btn.classList.add("incorrect");
+        }
+      });
+
+      if (selectedOption === q.correct) {
+        score++;
+        feedbackEl.textContent = "✔ Resposta correta!";
+        feedbackEl.className = "feedback correct";
+        if (fromVoice) {
+          speak("Resposta correta.");
+        }
+      } else {
+        const letraCorreta = String.fromCharCode(65 + q.correct);
+        feedbackEl.textContent = `✘ Resposta incorreta. A correta é: ${letraCorreta}.`;
+        feedbackEl.className = "feedback incorrect";
+        if (fromVoice) {
+          speak(`Resposta incorreta. A alternativa correta é ${letraCorreta}.`);
+        }
+      }
+
+      commentEl.textContent = "Comentário: " + q.comment;
+      referenceEl.textContent = "Referência: " + q.reference;
+      scoreCounterEl.textContent = `Acertos: ${score}`;
+
+      const isLast = (currentIndex === questions.length - 1);
+
+      if (isLast) {
+        const percent = Math.round((score / questions.length) * 100);
+        finalScoreBadgeEl.textContent = `Resultado final: ${score}/${questions.length} (${percent}%)`;
+        statusTextEl.textContent = "Status: quiz finalizado.";
+        progressFillEl.style.width = "100%";
+        quizFinished = true;
+
+        if (fromVoice) {
+          speak(`Quiz finalizado. Você acertou ${score} de ${questions.length} questões, ou seja, ${percent} por cento.`);
+        }
+      } else {
+        const idxAtConfirm = currentIndex;
+        const delay = fromVoice ? 2200 : 2600;
+
+        setTimeout(() => {
+          if (currentIndex === idxAtConfirm && !quizFinished) {
+            currentIndex++;
+            renderQuestion();
+            if (fromVoice && voiceAlwaysOn) {
+              speak(`Próxima questão: ${currentIndex + 1}.`);
+            }
+          }
+        }, delay);
+      }
+    }
+
+    function nextQuestion() {
+      if (!answered) return;
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      }
+    }
+
+    function restartQuiz() {
+      currentIndex = 0;
+      score = 0;
+      selectedOption = null;
+      answered = false;
+      quizFinished = false;
+      renderQuestion();
+      if (window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    // ===============================
+    //  EVENTOS
+    // ===============================
+    btnConfirm.addEventListener("click", () => confirmAnswer(false));
+    btnNext.addEventListener("click", nextQuestion);
+    btnRestart.addEventListener("click", restartQuiz);
+    btnRead.addEventListener("click", speakCurrentQuestion);
+    btnVoice.addEventListener("click", toggleVoiceMode);
+
+    // Inicializar
+    renderQuestion();
+  </script>
+</body>
+</html>
